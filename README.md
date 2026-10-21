@@ -2,7 +2,7 @@
 
 > An end-to-end full-stack application that **automatically aggregates** scholarships, fellowships, grants, jobs, and internships from multiple live sources, **parses your PDF CV with Gemini AI**, and returns a **personalised, AI-ranked list** of the best matching opportunities — complete with a 0–100 match score and a human-readable reason for each match.
 
-**Live Demo:** [https://ai-job-recommender-flame.vercel.app](https://ai-job-recommender-flame.vercel.app)
+**Live Demo:** [https://opportunity.salmandev.io/](https://opportunity.salmandev.io/)
 
 ---
 
