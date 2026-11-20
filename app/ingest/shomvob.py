@@ -62,16 +62,17 @@ class ShomvobAdapter(Adapter):
             or _str(job.get("job_locations_en"))
             or _str(job.get("job_locations"))
         )
+        url = f"https://app.shomvob.co/single-job-description/?id={job_id}"
         return Normalized(
             source=self.source,
             external_id=job_id,
             type="job",
             title=title,
-            url=f"https://app.shomvob.co/all-jobs?job={job_id}",
+            url=url,
             organization=_str(job.get("company_name")),
             description=_str(job.get("job_description"))
             or _str(job.get("job_responsibilities_en")),
-            apply_url=f"https://app.shomvob.co/all-jobs?job={job_id}",
+            apply_url=url,
             location=location,
             country=_str(job.get("country_en")) or "Bangladesh",
             category=_str(job.get("job_type_en")) or "job",
