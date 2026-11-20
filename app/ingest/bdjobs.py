@@ -100,7 +100,7 @@ class BDJobsAdapter(Adapter):
         if not job_id:
             return None
         title = _first(job, "jobTitle", "jobtitle", "JobTitle") or "(untitled)"
-        url = f"https://jobs.bdjobs.com/jobdetails.asp?id={job_id}&ln=1"
+        url = f"https://bdjobs.com/h/details/{job_id}?ln=1"
         skills = _parse_skills(
             job.get("SkillsRequired"), job.get("SuggestedSkills")
         )
