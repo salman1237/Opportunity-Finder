@@ -24,6 +24,7 @@ SRC = {
     "uri_fellowships": "URI Fellowships",
     "teletalk_govt": "Teletalk",
     "bdgovtjob_net": "BD Govt Job",
+    "himalayas": "Himalayas",
 }
 
 # ── WordPress REST bases for tag resolution ───────────────────────────────────
@@ -119,6 +120,9 @@ def _make_tags(row: dict, body: str) -> str | None:
         add(raw.get("job_type_en") or raw.get("main_category") or "")
     if row["source"] in ("teletalk_govt", "bdgovtjob_net"):
         add("Government")
+    if row["source"] == "himalayas":
+        for cat in (row.get("tags") or [])[:5]:
+            add(cat.replace("-", " "))
 
     for n in _wp_tag_names(row["source"], row.get("tags") or []):
         add(n)
@@ -205,6 +209,14 @@ def build(row: dict) -> dict:
                 lines.append(f"Circular ID: {raw['job_id']}")
             lines.append("Apply online via the official Teletalk application portal (link below) before the deadline.")
             body = "\n".join(lines)
+        elif src == "himalayas":
+            body = _strip_html(row.get("description")) or raw.get("excerpt")
+            p.update(
+                employment_type=raw.get("employmentType"),
+                experience_level=", ".join(raw.get("seniority") or []) or None,
+                compensation=row.get("salary"),
+                logo_url=raw.get("companyLogo"),
+            )
         else:
             # Generic scraped job sources (e.g. bdgovtjob_net) — description
             # column already holds clean, stripped body text.
