@@ -10,8 +10,10 @@ from app.crud import (
 )
 from app.db import async_session
 from app.ingest.base import Adapter
+from app.ingest.bdgovtjob import BDGovtJobAdapter
 from app.ingest.bdjobs import BDJobsAdapter
 from app.ingest.shomvob import ShomvobAdapter
+from app.ingest.teletalk_govt import TeletalkGovtAdapter
 from app.ingest.wordpress import wordpress_adapters
 
 logger = logging.getLogger("aggregator.ingest")
@@ -21,6 +23,8 @@ def all_adapters() -> list[Adapter]:
     adapters: list[Adapter] = list(wordpress_adapters())
     adapters.append(BDJobsAdapter())
     adapters.append(ShomvobAdapter())
+    adapters.append(TeletalkGovtAdapter())
+    adapters.append(BDGovtJobAdapter())
     return adapters
 
 

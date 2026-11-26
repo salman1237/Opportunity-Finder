@@ -1,0 +1,43 @@
+[
+  {
+    "id": "F01",
+    "behavior": "Fetch & normalize Bangladeshi govt jobs from Teletalk Alljobs' public JSON API",
+    "verification": "python scripts/verify_adapters.py teletalk_govt",
+    "state": "passing",
+    "evidence": "109 jobs fetched across 46 orgs, clean sample — see docs/Sources_Research.md #1"
+  },
+  {
+    "id": "F02",
+    "behavior": "Fetch & normalize bdgovtjob.net govt jobs via sitemap + HTML scrape (wp-json blocked by host WAF)",
+    "verification": "python scripts/verify_adapters.py bdgovtjob_net",
+    "state": "passing",
+    "evidence": "30 jobs fetched (per-run cap), correct title/org/deadline extraction — see docs/Sources_Research.md #2"
+  },
+  {
+    "id": "F03",
+    "behavior": "New adapters wired into nightly runner + Campus365 payload builder (SRC + build() job branch + tags)",
+    "verification": "python -c \"import app.ingest.runner as r; s={a.source for a in r.all_adapters()}; assert {'teletalk_govt','bdgovtjob_net'} <= s, s\"",
+    "state": "passing",
+    "evidence": "app/ingest/runner.py, app/campus365.py updated; synthetic-row smoke test of build()/payload_hash() for both new sources confirmed no crash, sensible output"
+  },
+  {
+    "id": "F04",
+    "behavior": "Integrate jobs.gov.bd (National Job Portal) government job circulars",
+    "verification": "n/a — blocked",
+    "state": "blocked",
+    "evidence": "Every candidate API endpoint returns 401 Unauthorized to anonymous requests; no public read path found. Deliberately did not attempt auth bypass. See docs/Sources_Research.md #3"
+  },
+  {
+    "id": "F05",
+    "behavior": "Integrate FlexJobs remote job listings",
+    "verification": "n/a — blocked",
+    "state": "blocked",
+    "evidence": "flexjobs.com unreachable (TLS hangs to timeout) from both dev machine and prod VPS; also paywalls full listing details. See docs/Sources_Research.md #4"
+  },
+  {
+    "id": "F06",
+    "behavior": "Deploy new adapters to production and confirm live ingestion",
+    "verification": "GET /stats on api-opportunity.salmandev.io shows source counts > 0 for teletalk_govt and bdgovtjob_net",
+    "state": "not_started"
+  }
+]

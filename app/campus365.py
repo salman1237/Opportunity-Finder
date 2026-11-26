@@ -22,6 +22,8 @@ SRC = {
     "opp4youth": "Opportunities For Youth",
     "opportunitydesk": "Opportunity Desk",
     "uri_fellowships": "URI Fellowships",
+    "teletalk_govt": "Teletalk",
+    "bdgovtjob_net": "BD Govt Job",
 }
 
 # ── WordPress REST bases for tag resolution ───────────────────────────────────
@@ -115,6 +117,8 @@ def _make_tags(row: dict, body: str) -> str | None:
     raw = row.get("raw") or {}
     if row["source"] == "shomvob":
         add(raw.get("job_type_en") or raw.get("main_category") or "")
+    if row["source"] in ("teletalk_govt", "bdgovtjob_net"):
+        add("Government")
 
     for n in _wp_tag_names(row["source"], row.get("tags") or []):
         add(n)
@@ -176,7 +180,7 @@ def build(row: dict) -> dict:
                 extra.append(f"Vacancies: {raw['vacancy']}")
             if raw.get("education_en"):
                 extra.append(f"Education: {raw['education_en']}")
-        else:  # bdjobs
+        elif src == "bdjobs":
             body = _strip_html(raw.get("jobDescription"))
             body = ("Education & requirements:\n" + body) if body else body
             p.update(
@@ -189,6 +193,22 @@ def build(row: dict) -> dict:
                 extra.append(f"Vacancies: {raw['Vacancies']}")
             if raw.get("WorkPlace"):
                 extra.append(f"Work place: {raw['WorkPlace']}")
+        elif src == "teletalk_govt":
+            # No HTML body from this API — build one from the structured fields.
+            lines = []
+            if row.get("organization"):
+                lines.append(f"Organization: {row['organization']}")
+            if raw.get("vacancy"):
+                suffix = " (not specific)" if raw.get("vacancy_not_specific") else ""
+                lines.append(f"Vacancy: {raw['vacancy']}{suffix}")
+            if raw.get("job_id"):
+                lines.append(f"Circular ID: {raw['job_id']}")
+            lines.append("Apply online via the official Teletalk application portal (link below) before the deadline.")
+            body = "\n".join(lines)
+        else:
+            # Generic scraped job sources (e.g. bdgovtjob_net) — description
+            # column already holds clean, stripped body text.
+            body = (row.get("description") or "").strip() or None
     else:
         body = _strip_html(row.get("description")) or "Full details, eligibility and how to apply are on the official program page."
 
