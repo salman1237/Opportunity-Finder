@@ -41,7 +41,19 @@ on top of the existing scholarship/fellowship/job sources.
   listing details behind a paid account by design. Recommend skipping
   unless FlexJobs offers an official job-feed/partner API — see
   `docs/Sources_Research.md`.
+- **FR-11 (shipped this session)** Platform ingests remote jobs from the
+  **Himalayas Remote Jobs API** (`himalayas.app/api`) — official, free,
+  documented, no key required. Source: `himalayas`. This is what actually
+  populates the "Remote Jobs" category, since FlexJobs (FR-10) is blocked.
+  **ToS caveat**: Himalayas' terms restrict re-syndicating job data to
+  other job boards/aggregators; this project's Campus365 sync does exactly
+  that regardless of source, and the project owner explicitly chose to
+  include Himalayas in that sync anyway after being told of the conflict
+  — see `docs/Sources_Research.md` #5 and `DECISIONS.md` for the full
+  reasoning on both sides.
 
-Both new sources are tagged `"Government"` and typed `job`/`country:
-Bangladesh`, consistent with existing job-type sources — no new
-`Opportunity` type or DB column was needed.
+Both Bangladeshi govt-job sources are tagged `"Government"` and typed
+`job`/`country: Bangladesh`; Himalayas is typed `job` with
+`location`/`country` derived from its `locationRestrictions` field — all
+consistent with existing job-type sources. No new `Opportunity` type or
+DB column was needed for any of the three.

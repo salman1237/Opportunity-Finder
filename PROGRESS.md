@@ -5,6 +5,43 @@ every session; update both at the end.
 
 ---
 
+## 2026-11-26 (later) — Himalayas remote-jobs source
+
+**Done:**
+- Researched `himalayas.app/api` on request. Official, free, documented
+  JSON API — best source quality seen so far (117k+ open listings
+  worldwide, no key required). Full writeup:
+  `docs/Sources_Research.md` #5.
+- Surfaced a real ToS conflict before building anything: Himalayas' terms
+  forbid re-syndicating job data to other job boards/aggregators, and this
+  project's Campus365 sync pushes every active opportunity to exactly
+  such a third party, regardless of source. Recommended excluding
+  Himalayas from that sync (or getting written permission first).
+- Owner reviewed the argument, pushed back once (Campus365 redirects the
+  apply click to the source), I held my position (that satisfies a
+  *different* clause than the no-redistribution one), and the owner then
+  explicitly chose to include Himalayas in Campus365 sync anyway, knowingly
+  accepting the risk. Recorded in full in `DECISIONS.md` — not re-raising
+  this unless asked again or Himalayas' terms change.
+- Built `app/ingest/himalayas.py` (cursor-paginated, newest-first, stops at
+  the `since` watermark, capped at 1000 jobs on a cold run), wired into
+  `app/ingest/runner.py`, extended `app/campus365.py` (SRC name, job
+  payload branch, category tags). **No Campus365 exclusion filter added**,
+  per the decision above.
+- Verified via `scripts/verify_adapters.py himalayas` (1000 fetched, clean
+  sample) and a synthetic-row `build()`/`payload_hash()` smoke test.
+- Deployed (push → Dokploy redeploy → `done`), ran `run_ingestion()`
+  directly in the prod container: all 9 adapters succeeded, 0 errors,
+  `himalayas` created=1000. Confirmed via DB query and public `/stats`.
+- F07 marked `passing` in `feature_list.json`.
+
+**Next steps:** none pending for this source. It'll pick up new postings
+incrementally every night via the existing ingest cron; Campus365 sync
+will push it starting with tonight's 03:00 UTC run (no code change needed
+there, by design — see decision above).
+
+---
+
 ## 2026-11-26 — Harness docs + two new govt-job sources
 
 **Done:**

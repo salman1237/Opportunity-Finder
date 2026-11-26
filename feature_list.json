@@ -40,5 +40,12 @@
     "verification": "GET /stats on api-opportunity.salmandev.io shows source counts > 0 for teletalk_govt and bdgovtjob_net",
     "state": "passing",
     "evidence": "Deployed via Dokploy, ran run_ingestion() in prod container: teletalk_govt created=109, bdgovtjob_net created=30, both status=success, 0 errors across all 8 adapters. Confirmed in DB and via public /stats."
+  },
+  {
+    "id": "F07",
+    "behavior": "Integrate Himalayas Remote Jobs API as a remote-jobs source",
+    "verification": "python scripts/verify_adapters.py himalayas",
+    "state": "passing",
+    "evidence": "Official public API, no key needed. 1000 jobs fetched/created on cold run (capped), 0 errors. Deployed + confirmed live: GET /stats shows source=himalayas count=1000. See docs/Sources_Research.md #5 for the ToS discussion re: Campus365 sync (owner-approved inclusion, documented explicitly, no code-level exclusion added)."
   }
 ]

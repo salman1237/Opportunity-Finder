@@ -150,6 +150,69 @@ what was tried, what was found, and the decision + reasoning.
   solve the paywall problem since partner feeds typically include full
   listing data.
 
+### 5. Himalayas Remote Jobs API (`himalayas.app/api`) → **integrated**
+
+- **Official, free, publicly documented API** — the best source by far.
+  OpenAPI 3.1 spec at `himalayas.app/docs/openapi.json`. No API key
+  required (anonymous rate limit is plenty for ~50 requests/night); a free
+  key just raises limits to 60/min, 10k/day.
+- Three endpoints: `GET /jobs/api` (browse, cursor-paginated, newest-first,
+  ~117k open listings at research time), `GET /jobs/api/search` (keyword/
+  country/seniority/etc. filters), `GET
+  /jobs/api/companies/:company/jobs/:slug` (check one job is still open).
+  We only use the browse endpoint — simplest, and sufficient for a daily
+  incremental pull.
+- Clean, well-typed JSON: `guid` (stable canonical URL, used as our
+  `external_id`/`url`), `applicationLink` (same page with `?utm_source=api`
+  — **must** be the Apply target per their terms, not a direct employer
+  link), `pubDate`/`expiryDate` as Unix timestamps (consistently a 60-day
+  listing window), salary/seniority/employment type/categories, and
+  `locationRestrictions` (a list of country names, or empty for
+  worldwide-remote roles).
+- **Scale handling**: the feed is huge and growing, so
+  `app/ingest/himalayas.py` pages forward (cursor) only until it hits a job
+  published before `since` (the last successful run), capped at
+  `MAX_PAGES_PER_RUN = 50` (1,000 jobs) even on a cold first run — this is
+  a deliberate "seed with the newest batch, then stay incremental" choice,
+  not a research-time limitation like `bdgovtjob.net`'s cap. No rate-limit
+  or blocking issues observed; this is a well-behaved, aggregator-friendly
+  API by design.
+
+**ToS discussion — important, read before touching Campus365 sync for this
+source.** Himalayas' Terms and Conditions, "Terms and Conditions for API
+Users" (clause 113), item (c):
+> "Show the jobs only on sites and apps you operate. Do not pass them on to
+> third parties, such as other job boards, aggregators, job search engines,
+> Google Jobs or LinkedIn Jobs, including through feeds or JobPosting
+> structured data."
+
+This project's Campus365 sync pushes every active `Opportunity` row,
+regardless of source, to a separate third-party platform (Campus365) via
+feed/API — which is exactly what clause (c) describes. Clause (a) ("every
+Apply action must use `applicationLink`") is satisfied regardless, because
+Campus365 redirects the final apply click back to the original source —
+but (a) and (c) are independent conditions in the same clause, and
+satisfying one doesn't satisfy the other. My reading is that routing
+Himalayas-sourced jobs through Campus365's personalized matching to its
+own learner base is exactly the kind of redistribution-to-another-platform
+clause (c) exists to prevent, regardless of where the final "Apply" click
+lands.
+
+I raised this explicitly rather than deciding unilaterally either way
+(it's a real interpretation question about someone else's ToS, touching
+both a legal relationship and a live partner integration). **The project
+owner reviewed this and explicitly chose to include Himalayas in Campus365
+sync anyway**, accepting the risk knowingly. No code-level exclusion was
+added as a result — `app/services/campus365_service.py`'s "push new
+opportunities" query has no source-based filter, so Himalayas rows flow
+into Campus365 sync exactly like every other source.
+
+**If this decision is ever revisited**: the fix is a one-line addition to
+`new_opps_q` in `app/services/campus365_service.py`
+(`~Opportunity.source.in_({"himalayas"})`), or reaching out to
+`hi@himalayas.app` for explicit written permission for this specific
+redirect-based model — clause 113(f) invites exactly this kind of contact.
+
 ---
 
 ## Summary for this session
@@ -160,11 +223,8 @@ what was tried, what was found, and the decision + reasoning.
 | alljobs.teletalk.com.bd (govt jobs) | ✅ integrated (public API) | `teletalk_govt` |
 | uat.jobs.gov.bd | ❌ blocked — requires authenticated session | — |
 | flexjobs.com/remote-jobs | ❌ blocked — unreachable + paywalled | — |
+| himalayas.app/api | ✅ integrated (official API; ToS caveat re: Campus365, see #5) | `himalayas` |
 
-"Remote Jobs" as a platform category is therefore **not yet populated** —
-FlexJobs was the one remote-jobs source requested and it's blocked. If
-remote jobs are still wanted, the next step is finding a *reachable,
-public, or partner-API* remote-jobs source (e.g. RemoteOK, We Work
-Remotely, and Remotive all have documented public JSON APIs/RSS feeds —
-not yet researched for this project, flagged here as the natural next
-candidate rather than FlexJobs).
+"Remote Jobs" as a platform category **is now populated** via Himalayas
+(1,000+ listings, growing incrementally) — it ended up being a much
+stronger candidate than FlexJobs, which remains blocked (see #4).
