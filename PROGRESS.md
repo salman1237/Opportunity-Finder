@@ -42,17 +42,22 @@ every session; update both at the end.
   `python-jose`), unrelated to this change — confirmed production's Docker
   build installs fresh from `requirements.txt` so this doesn't affect prod.
 
-**State:** code changes are committed locally but **not yet pushed/deployed**
-as of the end of this log entry — continuing autonomously per the user's
-instruction not to wait for confirmation mid-loop.
+**Deployed and backfilled, same session:**
+- Pushed to `origin main` (`26b9ffe`), redeployed `opportunity-backend` via
+  Dokploy (confirmed `status: done`).
+- Ran `run_ingestion()` directly inside the production container (not via
+  `/admin/ingest`, to avoid needing to read the `admin_api_key` secret out
+  of the environment for a one-off call) — all 8 adapters succeeded,
+  0 errors: `teletalk_govt` created=109, `bdgovtjob_net` created=30.
+- Confirmed in the production DB (`SELECT source, count(*) ... GROUP BY
+  source`) and via the public `GET /stats` endpoint — both new sources show
+  up with correct active counts and a `last_success` timestamp. No
+  frontend changes or redeploy were needed; `/browse`'s source filter reads
+  `/stats` dynamically.
+- F06 marked `passing` in `feature_list.json`.
 
 **Next steps:**
-1. Push to `origin main`, trigger Dokploy redeploy of `opportunity-backend`.
-2. Trigger `POST /admin/ingest` to backfill the two new sources immediately.
-3. Confirm via `GET /stats` that `teletalk_govt` / `bdgovtjob_net` show up
-   with non-zero counts, and check `ingestion_runs` for `status=success`.
-4. Mark F06 passing in `feature_list.json` once confirmed; update this file.
-5. (Not started, flagged for whoever picks this up next) If "Remote Jobs"
+1. (Not started, flagged for whoever picks this up next) If "Remote Jobs"
    as a category is still wanted, research RemoteOK / We Work Remotely /
    Remotive — all reportedly have public JSON/RSS APIs, unlike FlexJobs.
    Not yet verified for this project — see the pointer in

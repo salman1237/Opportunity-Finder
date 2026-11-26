@@ -38,6 +38,7 @@
     "id": "F06",
     "behavior": "Deploy new adapters to production and confirm live ingestion",
     "verification": "GET /stats on api-opportunity.salmandev.io shows source counts > 0 for teletalk_govt and bdgovtjob_net",
-    "state": "not_started"
+    "state": "passing",
+    "evidence": "Deployed via Dokploy, ran run_ingestion() in prod container: teletalk_govt created=109, bdgovtjob_net created=30, both status=success, 0 errors across all 8 adapters. Confirmed in DB and via public /stats."
   }
 ]
